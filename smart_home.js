@@ -180,7 +180,7 @@ class SmartHomeApp {
             console.log('📥 Chargement données initiales...');
             
             // Utiliser le backend local ou ESP32
-            const endpoint = this.useLocalBackend ? '/api/status' : '/api/v1/voice/sensors';
+            const endpoint = this.useLocalBackend ? '/api/status' : '/api/status';
             const response = await fetch(endpoint);
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}: ${response.statusText}`);
@@ -196,32 +196,41 @@ class SmartHomeApp {
                 // Convertir les données ESP32 au format attendu
                 this.systemData = {
                     devices: {
-                        'lumieres_salon': { status: data.relay1, power: data.relay1 ? 60 : 0 },
-                        'climatisation': { status: data.relay2, power: data.relay2 ? 1500 : 0 },
-                        'television': { status: false, power: 0 },
-                        'camera_exterieur': { status: data.relay1, power: data.relay1 ? 15 : 0 },
-                        'lumieres_chambre': { status: false, power: 0 },
-                        'refrigerateur': { status: data.relay2, power: data.relay2 ? 120 : 0 }
+                        'salon_light': { id: 'salon_light', name: 'Lumière Salon', status: data.salon_light || false, power: data.salon_light ? 60 : 0, room: 'salon', type: 'light' },
+                        'salon_ac': { id: 'salon_ac', name: 'Climatisation Salon', status: data.salon_ac || false, power: data.salon_ac ? 1500 : 0, room: 'salon', type: 'climate' },
+                        'chambre_light': { id: 'chambre_light', name: 'Lumière Chambre', status: data.chambre_light || false, power: data.chambre_light ? 40 : 0, room: 'chambre', type: 'light' },
+                        'chambre_ac': { id: 'chambre_ac', name: 'Climatisation Chambre', status: data.chambre_ac || false, power: data.chambre_ac ? 1200 : 0, room: 'chambre', type: 'climate' },
+                        'cuisine_light': { id: 'cuisine_light', name: 'Lumière Cuisine', status: data.cuisine_light || false, power: data.cuisine_light ? 50 : 0, room: 'cuisine', type: 'light' },
+                        'cuisine_ac': { id: 'cuisine_ac', name: 'Ventilateur Cuisine', status: data.cuisine_ac || false, power: data.cuisine_ac ? 100 : 0, room: 'cuisine', type: 'fan' },
+                        'couloir_light': { id: 'couloir_light', name: 'Lumière Couloir', status: data.couloir_light || false, power: data.couloir_light ? 30 : 0, room: 'couloir', type: 'light' },
+                        'couloir_ac': { id: 'couloir_ac', name: 'Ventilateur Couloir', status: data.couloir_ac || false, power: data.couloir_ac ? 80 : 0, room: 'couloir', type: 'fan' }
                     },
                     presence: {
-                        'salon': data.pir || false,
-                        'chambre': false,
-                        'exterieur': false,
-                        'cuisine': false
+                        'salon': data.pir_salon || false,
+                        'chambre': data.pir_chambre || false,
+                        'cuisine': data.pir_cuisine || false,
+                        'couloir': data.pir_couloir || false
                     },
                     energy: {
-                        current_power: data.currentPower || 0,
-                        daily_consumption: (data.dailyEnergy || 0) * 1000,
-                        alert_level: data.currentPower > 3000 ? 'critical' : data.currentPower > 2000 ? 'warning' : 'normal'
+                        voltage: data.voltage || 0,
+                        current: data.current || 0,
+                        power: data.power || 0,
+                        energy: data.energy || 0,
+                        daily_consumption: (data.energy || 0) * 1000,
+                        alert_level: (data.power || 0) > 3000 ? 'critical' : (data.power || 0) > 2000 ? 'warning' : 'normal'
                     },
                     security: {
-                        intrusion_detected: data.door1 || data.door2 || data.flame,
-                        unknown_faces: 0,
-                        cameras: [
-                            { status: 'online', name: 'Caméra Salon' },
-                            { status: 'online', name: 'Caméra Extérieur' }
-                        ]
-                    }
+                        intrusion_detected: data.security_mode === 'ALERT',
+                        mode: data.security_mode || 'NUIT_EXT_OFF',
+                        last_alert: null
+                    },
+                    sensors: {
+                        temp_salon: data.temp_salon || 0,
+                        hum_salon: data.hum_salon || 0,
+                        temp_chambre: data.temp_chambre || 0,
+                        hum_chambre: data.hum_chambre || 0
+                    },
+                    alerts: []
                 };
             }
             
