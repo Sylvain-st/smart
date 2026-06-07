@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>🏠 Smart Home Surveillance - Hébergé en ligne</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Voice Control -->
+    <script src="voice_control.js"></script>
+    
+    <!-- Face Recognition -->
+    <script src="face_recognition.js"></script>
+    
+    <!-- Theme Improvements -->
+    <script src="theme_improvements.js"></script>
+    
+    <!-- Smart Home App -->
+    <script src="smart_home.js"></script>
+    
+    <style>
+        /* Variables CSS pour thème cohérent */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+        }
+
+        /* Animations avancées */
+        @keyframes pulse-alert {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.8); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes slide-in {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .alert-pulse {
+            animation: pulse-alert 2s infinite;
+        }
+        
+        .glow-effect {
+            animation: glow 3s ease-in-out infinite;
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .slide-in {
+            animation: slide-in 0.5s ease-out;
+        }
+        
+        /* Glassmorphism amélioré */
+        .glass-effect {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-effect:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.18);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+        }
+        
+        /* Status colors améliorés */
+        .status-online { 
+            color: var(--success-color);
+            text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+        .status-offline { 
+            color: var(--danger-color);
+            text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+        }
+        .status-warning { 
+            color: var(--warning-color);
+            text-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+        }
+        
+        /* Device cards améliorés */
+        .device-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .device-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .device-card:hover::before {
+            left: 100%;
+        }
+        
+        .device-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Energy bar avec gradient */
+        .energy-bar {
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--accent-gradient);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .energy-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        /* Background avec gradient fixe */
+        body {
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Particules de fond statiques */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        /* Boutons améliorés */
+        .btn-primary {
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        /* Voice indicator animé */
+        .voice-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        .voice-indicator.active {
+            background: var(--accent-gradient);
+            animation: pulse-alert 1.5s infinite;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+        }
+        
+        /* Typography améliorée */
+        h1, h2, h3, h4 {
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        
+        /* Scrollbar personnalisée */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+        }
+        
+        /* Correction taille canvas pour Chart.js */
+        #energy-chart, #distribution-chart {
+            max-height: 200px !important;
+            max-width: 100% !important;
+            height: 200px !important;
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Header -->
+    <header class="glass-effect sticky top-0 z-50 p-4 mb-6">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-home text-3xl bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent"></i>
+                <div>
+                    <h1 class="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">Smart Home Surveillance</h1>
+                    <p class="text-sm text-gray-300">Hébergé en ligne • Accès mondial</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <!-- Contrôle Vocal -->
+                <div class="flex items-center space-x-2">
+                    <div id="voice-indicator" class="voice-indicator bg-gray-500 rounded-full"></div>
+                    <button onclick="toggleVoiceControl()" class="btn-primary flex items-center">
+                        <i class="fas fa-microphone mr-2"></i>
+                        <span id="voice-button-text">Démarrer</span>
+                    </button>
+                </div>
+                
+                <div class="text-right">
+                    <div id="connection-status" class="flex items-center">
+                        <span class="w-3 h-3 bg-green-500 rounded-full mr-2 glow-effect"></span>
+                        <span class="text-sm status-online font-semibold">En ligne</span>
+                    </div>
+                    <div id="current-time" class="text-xs text-gray-300 mt-1"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 pb-8">
+        <!-- Stats Cards (en premier) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 slide-in">
+            <!-- Présence -->
+            <div class="glass-effect rounded-xl p-6 float-animation">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold flex items-center">
+                        <i class="fas fa-users mr-2 text-blue-400"></i>
+                        Présence
+                    </h3>
+                    <span id="presence-count" class="bg-blue-500 px-2 py-1 rounded-full text-xs glow-effect">0</span>
+                </div>
+                <div id="presence-grid" class="grid grid-cols-2 gap-2">
+                    <!-- Dynamiquement rempli -->
+                </div>
+            </div>
+
+            <!-- Énergie -->
+            <div class="glass-effect rounded-xl p-6 float-animation" style="animation-delay: 0.2s">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold flex items-center">
+                        <i class="fas fa-bolt mr-2 text-yellow-400"></i>
+                        Énergie
+                    </h3>
+                    <span id="energy-level" class="bg-green-500 px-2 py-1 rounded-full text-xs glow-effect">Normal</span>
+                </div>
+                <div class="text-center mb-4">
+                    <div id="current-power" class="text-3xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">0 W</div>
+                    <div id="daily-consumption" class="text-sm text-gray-300">0 kWh aujourd'hui</div>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2 overflow-hidden">
+                    <div id="energy-bar" class="energy-bar h-2 rounded-full" style="width: 0%"></div>
+                </div>
+                <div class="text-xs text-gray-300 mt-2">Limite: 15 kWh</div>
+            </div>
+
+            <!-- Sécurité -->
+            <div class="glass-effect rounded-xl p-6 float-animation" style="animation-delay: 0.4s">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold flex items-center">
+                        <i class="fas fa-shield-alt mr-2 text-red-400"></i>
+                        Sécurité
+                    </h3>
+                    <span id="security-status" class="bg-green-500 px-2 py-1 rounded-full text-xs glow-effect">Sécurisé</span>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-300">Intrusion</span>
+                        <span id="intrusion-status" class="status-online font-semibold">Aucune</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-300">Visages inconnus</span>
+                        <span id="unknown-faces" class="text-sm font-semibold">0</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-300">Caméras actives</span>
+                        <span id="active-cameras" class="text-sm font-semibold">2/3</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contrôle des Appareils (en deuxième) -->
+        <div class="glass-effect rounded-xl p-6 mb-8 slide-in" style="animation-delay: 0.6s">
+            <h3 class="text-xl font-semibold mb-6 flex items-center">
+                <i class="fas fa-plug mr-3 text-purple-400"></i>
+                Contrôle des Appareils
+            </h3>
+            <div id="devices-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Dynamiquement rempli -->
+            </div>
+        </div>
+
+        <!-- Reconnaissance Faciale (en troisième) -->
+        <div class="glass-effect rounded-xl p-6 mb-8 slide-in" style="animation-delay: 0.8s">
+            <h3 class="text-xl font-semibold mb-6 flex items-center">
+                <i class="fas fa-users mr-3 text-blue-400"></i>
+                Reconnaissance Faciale & Sécurité
+            </h3>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Caméra de détection -->
+                <div class="lg:col-span-2">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-semibold flex items-center">
+                            <i class="fas fa-camera mr-2 text-blue-400"></i>
+                            Caméra de détection
+                        </h4>
+                        <div class="flex items-center space-x-2">
+                            <span id="face-counter" class="bg-blue-500 px-2 py-1 rounded-full text-xs glow-effect">0 visage</span>
+                            <button onclick="toggleFaceScanning()" class="btn-primary">
+                                <i class="fas fa-play mr-1"></i>
+                                <span id="scan-button-text">Scanner</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Zone de détection faciale -->
+                    <div class="relative bg-gray-800 rounded-lg overflow-hidden" style="height: 250px;">
+                        <video id="camera-video" class="w-full h-full rounded-lg" autoplay muted></video>
+                        <div id="face-detection-container" class="absolute inset-0"></div>
+                        <div class="absolute bottom-2 left-2 bg-black bg-opacity-50 px-3 py-2 rounded-lg text-xs backdrop-blur-sm">
+                            <span id="camera-status" class="text-gray-300">Caméra inactive</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Visages connus -->
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-semibold flex items-center">
+                            <i class="fas fa-user-check mr-2 text-green-400"></i>
+                            Visages Connus
+                        </h4>
+                        <button onclick="showAddFaceDialog()" class="bg-green-600 hover:bg-green-700 px-3 py-1 rounded text-sm">
+                            <i class="fas fa-plus mr-1"></i>
+                            Ajouter
+                        </button>
+                    </div>
+                    
+                    <div id="known-faces-list" class="space-y-2 max-h-48 overflow-y-auto mb-4">
+                        <!-- Dynamiquement rempli -->
+                    </div>
+                    
+                    <!-- Statistiques -->
+                    <div class="bg-gray-800 rounded-lg p-4">
+                        <h5 class="font-semibold mb-2">Statistiques</h5>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Visages connus:</span>
+                                <span id="known-faces-count" class="font-bold">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Inconnus aujourd'hui:</span>
+                                <span id="unknown-faces-count" class="font-bold">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphiques -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-effect rounded-xl p-6">
+                <h3 class="text-lg font-semibold mb-4">Consommation Aujourd'hui</h3>
+                <canvas id="energy-chart" width="400" height="200"></canvas>
+            </div>
+            <div class="glass-effect rounded-xl p-6">
+                <h3 class="text-lg font-semibold mb-4">Répartition Énergie</h3>
+                <canvas id="distribution-chart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Configuration
+        const API_BASE = 'http://192.168.100.12:8000/api/v1';
+        const WS_URL = `ws://192.168.100.12:8000/api/v1/voice/ws`;
+        
+        // État global
+        let systemData = {
+            devices: {},
+            presence: {},
+            energy: {},
+            security: {}
+        };
+        
+        let websocket = null;
+        let energyChart = null;
+        let distributionChart = null;
+
+        // Initialisation de la reconnaissance faciale simulée
+        function initializeFaceRecognition() {
+            window.faceRecognition = {
+                knownFaces: [],
+                unknownFaces: [],
+                isScanning: false,
+                
+                // Méthodes de sauvegarde
+                saveToLocalStorage() {
+                    try {
+                        localStorage.setItem('knownFaces', JSON.stringify(this.knownFaces));
+                        console.log('💾 Visages sauvegardés localement');
+                    } catch (error) {
+                        console.error('❌ Erreur sauvegarde:', error);
+                    }
+                },
+                
+                loadFromLocalStorage() {
+                    try {
+                        const saved = localStorage.getItem('knownFaces');
+                        if (saved) {
+                            this.knownFaces = JSON.parse(saved);
+                            console.log('📂 Visages chargés depuis la sauvegarde');
+                            return true;
+                        }
+                    } catch (error) {
+                        console.error('❌ Erreur chargement:', error);
+                    }
+                    return false;
+                },
+                
+                // Méthodes utilitaires
+                generateAvatar(name) {
+                    const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8', '#F7DC6F'];
+                    const colorIndex = name.charCodeAt(0) % colors.length;
+                    const backgroundColor = colors[colorIndex];
+                    
+                    const initials = name.split(' ').map(word => word[0]).join('').substring(0, 2).toUpperCase();
+                    
+                    const svg = `
+                        <svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="60" height="60" fill="${backgroundColor}" rx="30"/>
+                            <text x="30" y="35" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle">${initials}</text>
+                        </svg>
+                    `;
+                    
+                    return `data:image/svg+xml;base64,${btoa(svg)}`;
+                },
+                
+                getStats() {
+                    return {
+                        known: this.knownFaces.length,
+                        unknown: this.unknownFaces.length
+                    };
+                },
+                
+                removeKnownFace(faceId) {
+                    this.knownFaces = this.knownFaces.filter(face => face.id !== faceId);
+                    this.saveToLocalStorage();
+                    updateKnownFacesList();
+                    console.log(`🗑️ Visage supprimé: ${faceId}`);
+                },
+                
+                addKnownFace: function(name) {
+                    const face = {
+                        id: Date.now(),
+                        name: name,
+                        addedAt: new Date().toLocaleString(),
+                        confidence: 0.95,
+                        avatar: this.generateAvatar(name)
+                    };
+                    this.knownFaces.push(face);
+                    this.saveToLocalStorage();
+                    updateKnownFacesList();
+                    console.log(`✅ Visage ajouté: ${name}`);
+                    return face;
+                },
+                
+                startScanning: function() {
+                    this.isScanning = true;
+                    console.log('📷 Scan facial démarré');
+                    
+                    // Simuler détection de visages
+                    this.simulateFaceDetection();
+                },
+                
+                stopScanning: function() {
+                    this.isScanning = false;
+                    console.log('⏹️ Scan facial arrêté');
+                },
+                
+                simulateFaceDetection: function() {
+                    if (!this.isScanning) return;
+                    
+                    // Simuler détection aléatoire
+                    if (Math.random() > 0.7) {
+                        const unknownFace = {
+                            id: Date.now(),
+                            detectedAt: new Date().toLocaleString(),
+                            confidence: 0.88
+                        };
+                        this.unknownFaces.push(unknownFace);
+                        console.log('👁️ Visage inconnu détecté');
+                    }
+                    
+                    // Continuer la simulation
+                    setTimeout(() => this.simulateFaceDetection(), 5000);
+                },
+                
+                getStats: function() {
+                    return {
+                        known: this.knownFaces.length,
+                        unknown: this.unknownFaces.length
+                    };
+                },
+                
+                generateAvatar: function(name) {
+                    // Générer un avatar unique basé sur le nom
+                    const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8', '#F7DC6F'];
+                    const colorIndex = name.charCodeAt(0) % colors.length;
+                    const backgroundColor = colors[colorIndex];
+                    
+                    // Générer des initiales
+                    const initials = name.split(' ').map(word => word[0]).join('').substring(0, 2).toUpperCase();
+                    
+                    // Créer un SVG avatar
+                    const svg = `
+                        <svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="60" height="60" fill="${backgroundColor}" rx="30"/>
+                            <text x="30" y="35" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle">${initials}</text>
+                        </svg>
+                    `;
+                    
+                    return `data:image/svg+xml;base64,${btoa(svg)}`;
+                },
+                
+                saveToLocalStorage: function() {
+                    try {
+                        const data = {
+                            knownFaces: this.knownFaces,
+                            unknownFaces: this.unknownFaces,
+                            lastSaved: new Date().toISOString()
+                        };
+                        localStorage.setItem('faceRecognitionData', JSON.stringify(data));
+                        console.log('💾 Données faciales sauvegardées dans localStorage');
+                    } catch (error) {
+                        console.error('❌ Erreur sauvegarde localStorage:', error);
+                    }
+                },
+                
+                loadFromLocalStorage: function() {
+                    try {
+                        const savedData = localStorage.getItem('faceRecognitionData');
+                        if (savedData) {
+                            const data = JSON.parse(savedData);
+                            this.knownFaces = data.knownFaces || [];
+                            this.unknownFaces = data.unknownFaces || [];
+                            console.log('📂 Données faciales chargées depuis localStorage');
+                            console.log(`👤 ${this.knownFaces.length} visages connus chargés`);
+                            return true;
+                        }
+                    } catch (error) {
+                        console.error('❌ Erreur chargement localStorage:', error);
+                    }
+                    return false;
+                }
+            };
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            connectWebSocket();
+            loadInitialData();
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            // Initialiser la reconnaissance faciale
+            initializeFaceRecognition();
+            
+            // Charger les visages sauvegardés
+            if (window.faceRecognition.loadFromLocalStorage()) {
+                console.log('✅ Visages chargés depuis la sauvegarde locale');
+            }
+            
+            // Rafraîchir les données toutes les 2 secondes
+            setInterval(loadInitialData, 2000);
+            
+            // Initialiser la liste des visages après un délai
+            setTimeout(() => {
+                updateKnownFacesList();
+            }, 1000);
+        });
+
+        // Connexion WebSocket (désactivé - API n'a pas de WebSocket serveur)
+        function connectWebSocket() {
+            console.log('ℹ️ WebSocket désactivé - Utilisation des requêtes HTTP uniquement');
+            updateConnectionStatus(true); // Simuler connexion réussie
+            return;
+        }
+
+        // Gestion des messages WebSocket (désactivé)
+        function handleWebSocketMessage(data) {
+            // Plus de messages WebSocket - utilisation HTTP uniquement
+            return;
+        }
+
+        // Charger les données initiales
+        async function loadInitialData() {
+            try {
+                console.log('🔧 Chargement données depuis:', API_BASE + '/sensors');
+                const response = await fetch(API_BASE.replace('/api/v1', '/api/v1/voice') + '/sensors');
+                
+                if (!response.ok) {
+                    console.error('❌ Erreur HTTP:', response.status, response.statusText);
+                    return;
+                }
+                
+                const data = await response.json();
+                console.log('🔧 Données reçues:', data);
+                
+                // Convertir les données de capteurs au format attendu
+                systemData = {
+                    devices: {
+                        'lumieres_salon': { status: data.relay1, power: data.relay1 ? 60 : 0 },
+                        'climatisation': { status: data.relay2, power: data.relay2 ? 1500 : 0 },
+                        'television': { status: false, power: 0 },
+                        'camera_exterieur': { status: data.relay1, power: data.relay1 ? 15 : 0 }, // Utiliser relay1 pour caméra
+                        'lumieres_chambre': { status: false, power: 0 },
+                        'refrigerateur': { status: data.relay2, power: data.relay2 ? 120 : 0 } // Utiliser relay2 pour réfrigérateur
+                    },
+                    presence: {
+                        'salon': data.pir || false,
+                        'chambre': false,
+                        'exterieur': false,
+                        'cuisine': false
+                    },
+                    energy: {
+                        current_power: data.currentPower || 0,
+                        daily_consumption: (data.dailyEnergy || 0) * 1000, // Convertir en Wh
+                        alert_level: data.currentPower > 3000 ? 'critical' : data.currentPower > 2000 ? 'warning' : 'normal'
+                    },
+                    security: {
+                        intrusion_detected: data.door1 || data.door2 || data.flame,
+                        unknown_faces: 0,
+                        cameras: [
+                            { status: 'online', name: 'Caméra Salon' },
+                            { status: 'online', name: 'Caméra Extérieur' }
+                        ]
+                    }
+                };
+                
+                updateUI();
+                console.log('✅ Données chargées avec succès');
+                
+            } catch (error) {
+                console.error('❌ Erreur chargement données:', error);
+                console.error('❌ Stack trace:', error.stack);
+            }
+        }
+
+        // Mettre à jour l'interface
+        function updateUI() {
+            updateDevices();
+            updatePresence();
+            updateEnergy();
+            updateSecurity();
+            updateCharts();
+        }
+
+        // Mettre à jour les appareils
+        function updateDevices() {
+            const grid = document.getElementById('devices-grid');
+            grid.innerHTML = '';
+            
+            const deviceIcons = {
+                'lumieres_salon': 'fa-lightbulb',
+                'climatisation': 'fa-snowflake',
+                'television': 'fa-tv',
+                'camera_exterieur': 'fa-camera',
+                'lumieres_chambre': 'fa-lightbulb',
+                'refrigerateur': 'fa-snowflake'
+            };
+            
+            const deviceNames = {
+                'lumieres_salon': 'Lumière Salon',
+                'climatisation': 'Climatisation',
+                'television': 'Télévision',
+                'camera_exterieur': 'Caméra Extérieur',
+                'lumieres_chambre': 'Lumière Chambre',
+                'refrigerateur': 'Réfrigérateur'
+            };
+            
+            Object.entries(systemData.devices || {}).forEach(([deviceId, device]) => {
+                const card = document.createElement('div');
+                card.className = `device-card glass-effect rounded-lg p-4 ${device.status ? 'bg-green-900 bg-opacity-30' : 'bg-gray-800 bg-opacity-30'}`;
+                
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center">
+                            <i class="fas ${deviceIcons[deviceId] || 'fa-plug'} text-2xl mr-3 ${device.status ? 'text-green-400' : 'text-gray-400'}"></i>
+                            <span class="font-semibold">${deviceNames[deviceId] || deviceId}</span>
+                        </div>
+                        <div class="w-12 h-6 bg-gray-600 rounded-full relative cursor-pointer" onclick="toggleDevice('${deviceId}')">
+                            <div class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${device.status ? 'translate-x-6 bg-green-400' : 'translate-x-1'}"></div>
+                        </div>
+                    </div>
+                    <div class="text-sm opacity-75">
+                        ${device.status ? `<span class="text-green-400">${device.power || 0}W</span>` : 'Éteint'}
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Mettre à jour la présence
+        function updatePresence() {
+            const grid = document.getElementById('presence-grid');
+            const count = document.getElementById('presence-count');
+            grid.innerHTML = '';
+            
+            let presentCount = 0;
+            const rooms = ['salon', 'chambre', 'exterieur', 'cuisine'];
+            
+            rooms.forEach(room => {
+                const isPresent = systemData.presence && systemData.presence[room];
+                if (isPresent) presentCount++;
+                
+                const roomDiv = document.createElement('div');
+                roomDiv.className = `text-center p-2 rounded ${isPresent ? 'bg-green-800 bg-opacity-50' : 'bg-gray-800 bg-opacity-50'}`;
+                roomDiv.innerHTML = `
+                    <i class="fas ${isPresent ? 'fa-user text-green-400' : 'fa-user-slash text-gray-400'}"></i>
+                    <div class="text-xs mt-1">${room.charAt(0).toUpperCase() + room.slice(1)}</div>
+                `;
+                grid.appendChild(roomDiv);
+            });
+            
+            count.textContent = presentCount;
+        }
+
+        // Mettre à jour l'énergie
+        function updateEnergy() {
+            const energy = systemData.energy || {};
+            const currentPower = document.getElementById('current-power');
+            const dailyConsumption = document.getElementById('daily-consumption');
+            const energyBar = document.getElementById('energy-bar');
+            const energyLevel = document.getElementById('energy-level');
+            
+            currentPower.textContent = `${(energy.current_power || 0).toLocaleString()} W`;
+            dailyConsumption.textContent = `${((energy.daily_consumption || 0) / 1000).toFixed(2)} kWh aujourd'hui`;
+            
+            const percentage = Math.min(((energy.daily_consumption || 0) / 15000) * 100, 100);
+            energyBar.style.width = `${percentage}%`;
+            
+            // Couleur selon niveau
+            let level = 'Normal';
+            let color = 'bg-green-500';
+            if (energy.alert_level === 'warning') {
+                level = 'Attention';
+                color = 'bg-yellow-500';
+            } else if (energy.alert_level === 'critical') {
+                level = 'Critique';
+                color = 'bg-red-500';
+            }
+            
+            energyLevel.textContent = level;
+            energyLevel.className = `${color} px-2 py-1 rounded-full text-xs`;
+            energyBar.className = `energy-bar ${color} h-2 rounded-full`;
+        }
+
+        // Mettre à jour la sécurité
+        function updateSecurity() {
+            const security = systemData.security || {};
+            const intrusionStatus = document.getElementById('intrusion-status');
+            const unknownFaces = document.getElementById('unknown-faces');
+            const activeCameras = document.getElementById('active-cameras');
+            const securityStatus = document.getElementById('security-status');
+            
+            if (security.intrusion_detected) {
+                intrusionStatus.textContent = 'Détectée';
+                intrusionStatus.className = 'text-red-400';
+                securityStatus.textContent = 'Alerte';
+                securityStatus.className = 'bg-red-500 px-2 py-1 rounded-full text-xs';
+            } else {
+                intrusionStatus.textContent = 'Aucune';
+                intrusionStatus.className = 'text-green-400';
+                securityStatus.textContent = 'Sécurisé';
+                securityStatus.className = 'bg-green-500 px-2 py-1 rounded-full text-xs';
+            }
+            
+            unknownFaces.textContent = security.unknown_faces || 0;
+            
+            const activeCount = (security.cameras || []).filter(cam => cam.status === 'online').length;
+            const totalCount = (security.cameras || []).length;
+            activeCameras.textContent = `${activeCount}/${totalCount}`;
+        }
+
+        // Initialiser les graphiques
+        function initializeCharts() {
+            // Graphique énergie - données statiques
+            const energyCtx = document.getElementById('energy-chart').getContext('2d');
+            energyChart = new Chart(energyCtx, {
+                type: 'line',
+                data: {
+                    labels: ['00h', '06h', '12h', '18h', '24h'],
+                    datasets: [{
+                        label: 'Puissance (W)',
+                        data: [120, 180, 250, 320, 280],
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 0 // Pas d'animation
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: 'white' }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: 'white' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        y: {
+                            ticks: { color: 'white' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        }
+                    }
+                }
+            });
+
+            // Graphique répartition - données statiques
+            const distributionCtx = document.getElementById('distribution-chart').getContext('2d');
+            distributionChart = new Chart(distributionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Climatisation', 'Réfrigérateur', 'Éclairage', 'Caméras', 'Autres'],
+                    datasets: [{
+                        data: [1500, 120, 60, 15, 45],
+                        backgroundColor: [
+                            '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 0 // Pas d'animation
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: 'white' }
+                        }
+                    },
+                    layout: {
+                        padding: 10
+                    }
+                }
+            });
+        }
+
+        // Mettre à jour les graphiques (temps réel sans défilement)
+        function updateCharts() {
+            if (!energyChart || !distributionChart) return;
+            
+            const energy = systemData.energy || {};
+            
+            // Mettre à jour le graphique de consommation instantanément
+            const currentPower = energy.current_power || 0;
+            energyChart.data.datasets[0].data = [
+                currentPower * 0.3,  // 00h
+                currentPower * 0.5,  // 06h  
+                currentPower * 0.8,  // 12h
+                currentPower * 1.0,  // 18h
+                currentPower * 0.7   // 24h
+            ];
+            energyChart.update('none'); // Pas d'animation
+            
+            // Mettre à jour le graphique de répartition instantanément
+            const devices = systemData.devices || {};
+            const activeDevices = Object.entries(devices)
+                .filter(([_, device]) => device.status && device.power > 0);
+            
+            if (activeDevices.length > 0) {
+                const deviceNames = {
+                    'lumieres_salon': 'Lumière Salon',
+                    'climatisation': 'Climatisation',
+                    'television': 'Télévision',
+                    'camera_exterieur': 'Caméra',
+                    'lumieres_chambre': 'Lumière Chambre',
+                    'refrigerateur': 'Réfrigérateur'
+                };
+                
+                distributionChart.data.labels = activeDevices.map(([id]) => deviceNames[id] || id);
+                distributionChart.data.datasets[0].data = activeDevices.map(([_, device]) => device.power);
+                distributionChart.update('none'); // Pas d'animation
+            } else {
+                distributionChart.data.labels = ['Aucun appareil actif'];
+                distributionChart.data.datasets[0].data = [1];
+                distributionChart.update('none'); // Pas d'animation
+            }
+        }
+
+        // Toggle device
+        async function toggleDevice(deviceId) {
+            try {
+                const device = systemData.devices[deviceId];
+                let relayEndpoint = '';
+                
+                // Mapper les device IDs aux relais
+                if (deviceId === 'lumieres_salon') {
+                    relayEndpoint = '/relay/1';
+                } else if (deviceId === 'climatisation') {
+                    relayEndpoint = '/relay/2';
+                } else if (deviceId === 'refrigerateur') {
+                    relayEndpoint = '/relay/1'; // Utiliser le même relais que les lumières pour le réfrigérateur
+                } else {
+                    console.log('❌ Device non contrôlable:', deviceId);
+                    return;
+                }
+                
+                const requestBody = JSON.stringify({
+                    state: !device.status ? "true" : "false"
+                });
+                
+                console.log('🔧 Requête vers:', API_BASE + relayEndpoint);
+                console.log('🔧 Corps de la requête:', requestBody);
+                console.log('🔧 Status actuel device:', device.status);
+                
+                const response = await fetch(API_BASE + relayEndpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: requestBody
+                });
+                
+                console.log('🔧 Status réponse:', response.status);
+                console.log('🔧 Response OK:', response.ok);
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('✅ Appareil mis à jour:', result);
+                    // Recharger les données après modification
+                    setTimeout(loadInitialData, 500);
+                } else {
+                    const errorText = await response.text();
+                    console.error('❌ Erreur mise à jour appareil - Status:', response.status);
+                    console.error('❌ Response body:', errorText);
+                }
+            } catch (error) {
+                console.error('❌ Erreur toggle device:', error);
+            }
+        }
+
+        // Afficher une alerte
+        function showAlert(alert) {
+            const container = document.getElementById('alerts-container');
+            const message = document.getElementById('alert-message');
+            
+            message.textContent = alert.message;
+            container.classList.remove('hidden');
+            
+            // Auto-dismiss après 5 secondes
+            setTimeout(() => {
+                container.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Dismiss alert
+        function dismissAlert() {
+            document.getElementById('alerts-container').classList.add('hidden');
+        }
+
+        // Mettre à jour le statut de connexion
+        function updateConnectionStatus(connected) {
+            const status = document.getElementById('connection-status');
+            if (connected) {
+                status.innerHTML = '<span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span><span class="text-sm">En ligne</span>';
+            } else {
+                status.innerHTML = '<span class="w-3 h-3 bg-red-500 rounded-full mr-2"></span><span class="text-sm">Hors ligne</span>';
+            }
+        }
+
+        // Mettre à jour l'heure
+        function updateTime() {
+            const timeElement = document.getElementById('current-time');
+            const now = new Date();
+            timeElement.textContent = now.toLocaleString('fr-FR', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        // Contrôle vocal
+        function toggleVoiceControl() {
+            if (window.voiceControl) {
+                const buttonText = document.getElementById('voice-button-text');
+                if (window.voiceControl.isListening) {
+                    window.voiceControl.stopListening();
+                    buttonText.textContent = 'Démarrer';
+                } else {
+                    window.voiceControl.startListening();
+                    buttonText.textContent = 'Arrêter';
+                }
+            }
+        }
+
+        // Reconnaissance faciale
+        function toggleFaceScanning() {
+            if (window.faceRecognition) {
+                const buttonText = document.getElementById('scan-button-text');
+                const statusText = document.getElementById('camera-status');
+                
+                if (window.faceRecognition.isScanning) {
+                    window.faceRecognition.stopScanning();
+                    buttonText.textContent = 'Scanner';
+                    statusText.textContent = 'Caméra inactive';
+                } else {
+                    window.faceRecognition.startScanning();
+                    buttonText.textContent = 'Arrêter';
+                    statusText.textContent = 'Scan en cours...';
+                }
+            }
+        }
+
+        function showAddFaceDialog() {
+            // Créer une interface modale complète
+            const modalHtml = `
+                <div id="add-face-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div class="glass-effect rounded-lg p-6 max-w-md w-full mx-4">
+                        <h3 class="text-xl font-semibold mb-4 text-center">👤 Ajouter un nouveau visage</h3>
+                        
+                        <!-- Formulaire -->
+                        <div class="space-y-4">
+                            <!-- Nom -->
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Nom complet</label>
+                                <input type="text" id="face-name-input" placeholder="Entrez le nom de la personne" 
+                                       class="w-full p-3 rounded bg-gray-800 text-white border border-gray-600 focus:border-blue-500 focus:outline-none">
+                            </div>
+                            
+                            <!-- Options d'image -->
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Photo du visage</label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button onclick="startWebcamCapture()" class="bg-blue-600 hover:bg-blue-700 p-3 rounded text-sm transition-colors">
+                                        <i class="fas fa-camera mr-1"></i> Webcam
+                                    </button>
+                                    <button onclick="triggerFileUpload()" class="bg-green-600 hover:bg-green-700 p-3 rounded text-sm transition-colors">
+                                        <i class="fas fa-upload mr-1"></i> Upload
+                                    </button>
+                                    <button onclick="useAvatarOnly()" class="bg-purple-600 hover:bg-purple-700 p-3 rounded text-sm transition-colors">
+                                        <i class="fas fa-user-circle mr-1"></i> Avatar
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Aperçu de l'image -->
+                            <div id="image-preview-container" class="hidden">
+                                <label class="block text-sm font-medium mb-2">Aperçu</label>
+                                <div class="flex justify-center">
+                                    <img id="face-image-preview" src="" alt="Aperçu" class="w-32 h-32 rounded-full border-4 border-green-400">
+                                </div>
+                            </div>
+                            
+                            <!-- Webcam (caché par défaut) -->
+                            <div id="webcam-container" class="hidden">
+                                <video id="webcam-video" width="320" height="240" autoplay class="w-full rounded"></video>
+                                <button onclick="capturePhoto()" class="mt-2 w-full bg-red-600 hover:bg-red-700 p-2 rounded transition-colors">
+                                    <i class="fas fa-camera mr-2"></i> Capturer
+                                </button>
+                            </div>
+                            
+                            <!-- Input file caché -->
+                            <input type="file" id="face-file-input" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+                        </div>
+                        
+                        <!-- Boutons d'action -->
+                        <div class="flex space-x-3 mt-6">
+                            <button onclick="saveNewFace()" class="flex-1 bg-green-600 hover:bg-green-700 px-4 py-3 rounded-lg transition-colors font-semibold">
+                                <i class="fas fa-save mr-2"></i> Enregistrer
+                            </button>
+                            <button onclick="closeAddFaceModal()" class="flex-1 bg-gray-600 hover:bg-gray-700 px-4 py-3 rounded-lg transition-colors font-semibold">
+                                <i class="fas fa-times mr-2"></i> Annuler
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // Focus sur le champ nom
+            setTimeout(() => {
+                document.getElementById('face-name-input').focus();
+            }, 100);
+        }
+
+        function updateKnownFacesList() {
+            if (!window.faceRecognition) return;
+            
+            const list = document.getElementById('known-faces-list');
+            const count = document.getElementById('known-faces-count');
+            const unknownCount = document.getElementById('unknown-faces-count');
+            
+            if (!list || !count || !unknownCount) return;
+            
+            const faces = window.faceRecognition.knownFaces;
+            const stats = window.faceRecognition.getStats();
+            
+            // Mettre à jour les compteurs
+            count.textContent = stats.known;
+            unknownCount.textContent = stats.unknown;
+            
+            // Vider la liste actuelle
+            list.innerHTML = '';
+            
+            // Ajouter chaque visage
+            faces.forEach(face => {
+                const faceElement = document.createElement('div');
+                faceElement.className = 'flex items-center justify-between p-3 bg-gray-800 rounded-lg hover:bg-gray-700 transition-colors';
+                faceElement.innerHTML = `
+                    <div class="flex items-center">
+                        <img src="${face.avatar}" alt="${face.name}" class="w-12 h-12 rounded-full mr-3 border-2 border-green-400">
+                        <div>
+                            <div class="font-semibold text-white">${face.name}</div>
+                            <div class="text-xs opacity-75">Ajouté: ${face.addedAt}</div>
+                            <div class="text-xs text-green-400">Confiance: ${(face.confidence * 100).toFixed(0)}%</div>
+                        </div>
+                    </div>
+                    <button onclick="removeKnownFace(${face.id})" class="text-red-400 hover:text-red-300 p-2 rounded hover:bg-red-900 hover:bg-opacity-30 transition-colors">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                list.appendChild(faceElement);
+            });
+            
+            // Message si aucun visage
+            if (faces.length === 0) {
+                list.innerHTML = '<div class="text-gray-400 text-center p-4">Aucun visage enregistré</div>';
+            }
+        }
+
+        function removeKnownFace(faceId) {
+            if (confirm('Supprimer ce visage connu ?') && window.faceRecognition) {
+                window.faceRecognition.removeKnownFace(faceId);
+                updateKnownFacesList();
+            }
+        }
+
+        // Fonctions pour la nouvelle interface d'ajout de visage
+        let currentFaceImage = null;
+        let webcamStream = null;
+
+        function startWebcamCapture() {
+            console.log('📷 Bouton webcam cliqué');
+            
+            const container = document.getElementById('webcam-container');
+            const video = document.getElementById('webcam-video');
+            
+            if (!container || !video) {
+                console.error('❌ Éléments webcam non trouvés');
+                return;
+            }
+            
+            container.classList.remove('hidden');
+            console.log('📷 Conteneur webcam affiché');
+            
+            // Demander l'accès à la webcam
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => {
+                    console.log('✅ Webcam accessible');
+                    webcamStream = stream;
+                    video.srcObject = stream;
+                })
+                .catch(error => {
+                    console.error('❌ Erreur webcam:', error);
+                    alert('Impossible d\'accéder à la webcam. Veuillez utiliser l\'upload ou l\'avatar.');
+                    container.classList.add('hidden');
+                });
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('webcam-video');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+            
+            // Convertir en base64
+            currentFaceImage = canvas.toDataURL('image/jpeg');
+            showImagePreview(currentFaceImage);
+            
+            // Arrêter la webcam
+            if (webcamStream) {
+                webcamStream.getTracks().forEach(track => track.stop());
+                webcamStream = null;
+            }
+            
+            document.getElementById('webcam-container').classList.add('hidden');
+        }
+
+        function triggerFileUpload() {
+            console.log('📤 Bouton upload cliqué');
+            const fileInput = document.getElementById('face-file-input');
+            if (fileInput) {
+                fileInput.click();
+                console.log('📤 File input déclenché');
+            } else {
+                console.error('❌ File input non trouvé');
+            }
+        }
+
+        function handleFileSelect(event) {
+            console.log('📂 Fichier sélectionné');
+            const file = event.target.files[0];
+            console.log('📂 Détails fichier:', file ? file.name : 'aucun');
+            
+            if (file && file.type.startsWith('image/')) {
+                console.log('📂 Fichier image valide, lecture en cours...');
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    console.log('📂 Fichier lu avec succès');
+                    currentFaceImage = e.target.result;
+                    showImagePreview(currentFaceImage);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                console.log('❌ Fichier invalide ou non image');
+            }
+        }
+
+        function useAvatarOnly() {
+            console.log('🎭 Bouton avatar cliqué');
+            
+            const nameInput = document.getElementById('face-name-input');
+            if (!nameInput) {
+                console.error('❌ Input nom non trouvé');
+                return;
+            }
+            
+            const name = nameInput.value.trim();
+            console.log('🎭 Nom entré:', name);
+            
+            if (name) {
+                currentFaceImage = window.faceRecognition.generateAvatar(name);
+                console.log('🎭 Avatar généré pour:', name);
+                showImagePreview(currentFaceImage);
+            } else {
+                console.log('❌ Nom vide, demande entrée');
+                alert('Veuillez d\'abord entrer un nom pour générer l\'avatar.');
+                nameInput.focus();
+            }
+        }
+
+        function showImagePreview(imageSrc) {
+            const previewContainer = document.getElementById('image-preview-container');
+            const previewImage = document.getElementById('face-image-preview');
+            
+            previewImage.src = imageSrc;
+            previewContainer.classList.remove('hidden');
+        }
+
+        function saveNewFace() {
+            const nameInput = document.getElementById('face-name-input');
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                alert('Veuillez entrer un nom pour la personne.');
+                nameInput.focus();
+                return;
+            }
+            
+            // Utiliser l'image capturée ou générer un avatar
+            const faceImage = currentFaceImage || window.faceRecognition.generateAvatar(name);
+            
+            // Ajouter le visage avec l'image personnalisée
+            const face = {
+                id: Date.now(),
+                name: name,
+                addedAt: new Date().toLocaleString(),
+                confidence: 0.95,
+                avatar: faceImage,
+                hasCustomImage: currentFaceImage !== null
+            };
+            
+            window.faceRecognition.knownFaces.push(face);
+            window.faceRecognition.saveToLocalStorage();
+            
+            console.log('👤 Visage ajouté avec image:', name);
+            
+            // Mettre à jour l'interface
+            updateKnownFacesList();
+            closeAddFaceModal();
+            
+            // Réinitialiser
+            currentFaceImage = null;
+        }
+
+        function closeAddFaceModal() {
+            const modal = document.getElementById('add-face-modal');
+            if (modal) {
+                // Arrêter la webcam si active
+                if (webcamStream) {
+                    webcamStream.getTracks().forEach(track => track.stop());
+                    webcamStream = null;
+                }
+                
+                modal.remove();
+            }
+            currentFaceImage = null;
+        }
+
+        // Système intelligent de gestion de surconsommation
+        let userActivity = {
+            lastInteraction: Date.now(),
+            isActive: false,
+            recentClicks: 0
+        };
+
+        function trackUserActivity() {
+            userActivity.lastInteraction = Date.now();
+            userActivity.isActive = true;
+            userActivity.recentClicks++;
+            
+            // Réinitialiser l'inactivité après 5 minutes
+            setTimeout(() => {
+                if (Date.now() - userActivity.lastInteraction > 300000) {
+                    userActivity.isActive = false;
+                }
+            }, 300000);
+        }
+
+        function checkSurconsumption() {
+            const energy = systemData.energy || {};
+            const currentPower = energy.current_power || 0;
+            const limit = 3000; // Limite de 3000W
+            
+            if (currentPower > limit) {
+                // Détecter si l'utilisateur est actif
+                const isUserActive = userActivity.isActive || 
+                                   (Date.now() - userActivity.lastInteraction < 60000);
+                
+                showSmartConfirmation(currentPower, limit, isUserActive);
+            }
+        }
+
+        function showSmartConfirmation(currentPower, limit, isUserActive) {
+            const container = document.getElementById('smart-confirmation-container');
+            const message = document.getElementById('smart-message');
+            const currentDisplay = document.getElementById('current-power-display');
+            const limitDisplay = document.getElementById('limit-display');
+            const savingsDisplay = document.getElementById('savings-display');
+            const suggestionText = document.getElementById('suggestion-text');
+            const activityStatus = document.getElementById('activity-status');
+            
+            // Calculer les économies possibles
+            const savings = currentPower - limit;
+            const devicesToSuggest = getHighPowerDevices();
+            
+            // Personnaliser le message selon l'activité
+            if (isUserActive) {
+                message.textContent = "Je détecte que vous êtes actif. Voulez-vous optimiser votre consommation ?";
+                activityStatus.innerHTML = "🟢 Utilisateur actif détecté - Je vous demande votre avis avant toute action";
+            } else {
+                message.textContent = "Optimisation d'énergie suggérée";
+                activityStatus.innerHTML = "⚪ Utilisateur inactif - Vous pouvez appliquer quand vous voulez";
+            }
+            
+            currentDisplay.textContent = currentPower.toFixed(0);
+            limitDisplay.textContent = limit;
+            savingsDisplay.textContent = savings.toFixed(0);
+            suggestionText.textContent = devicesToSuggest.join(', ');
+            
+            container.classList.remove('hidden');
+        }
+
+        function getHighPowerDevices() {
+            const devices = systemData.devices || {};
+            const suggestions = [];
+            
+            Object.entries(devices).forEach(([id, device]) => {
+                if (device.status && device.power > 100) {
+                    const names = {
+                        'climatisation': 'Climatisation',
+                        'refrigerateur': 'Réfrigérateur',
+                        'television': 'Télévision',
+                        'lumieres_salon': 'Lumières salon'
+                    };
+                    suggestions.push(names[id] || id);
+                }
+            });
+            
+            return suggestions.slice(0, 3); // Maximum 3 suggestions
+        }
+
+        function acceptSuggestion() {
+            console.log('🤖 Utilisateur accepte la suggestion');
+            // Appliquer les optimisations suggérées
+            applyEnergyOptimization();
+            dismissSmartConfirmation();
+        }
+
+        function postponeAction() {
+            console.log('⏰ Utilisateur veut reporter l\'action');
+            dismissSmartConfirmation();
+            // Rappeler dans 10 minutes
+            setTimeout(() => {
+                const energy = systemData.energy || {};
+                checkSurconsumption();
+            }, 600000);
+        }
+
+        function customizeAction() {
+            console.log('🎛️ Utilisateur veut personnaliser');
+            dismissSmartConfirmation();
+            // Ouvrir dialogue de personnalisation
+            showCustomizationDialog();
+        }
+
+        function dismissSmartConfirmation() {
+            document.getElementById('smart-confirmation-container').classList.add('hidden');
+        }
+
+        function applyEnergyOptimization() {
+            // Éteindre les appareils haute puissance
+            const highPowerDevices = ['climatisation', 'television'];
+            highPowerDevices.forEach(deviceId => {
+                if (systemData.devices[deviceId] && systemData.devices[deviceId].status) {
+                    toggleDevice(deviceId);
+                }
+            });
+        }
+
+        function showCustomizationDialog() {
+            const devices = systemData.devices || {};
+            let deviceList = '';
+            
+            Object.entries(devices).forEach(([id, device]) => {
+                if (device.status && device.power > 0) {
+                    const names = {
+                        'climatisation': 'Climatisation',
+                        'refrigerateur': 'Réfrigérateur', 
+                        'television': 'Télévision',
+                        'lumieres_salon': 'Lumières salon'
+                    };
+                    deviceList += `<option value="${id}">${names[id] || id} (${device.power}W)</option>`;
+                }
+            });
+            
+            const html = `
+                <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div class="glass-effect rounded-lg p-6 max-w-md">
+                        <h3 class="text-lg font-semibold mb-4">Personnaliser l'optimisation</h3>
+                        <p class="text-sm mb-4">Choisissez les appareils à éteindre:</p>
+                        <select multiple class="w-full p-2 rounded bg-gray-800 text-white mb-4">
+                            ${deviceList}
+                        </select>
+                        <div class="flex space-x-3">
+                            <button onclick="this.closest('.fixed').remove()" class="flex-1 bg-green-600 px-4 py-2 rounded">Appliquer</button>
+                            <button onclick="this.closest('.fixed').remove()" class="flex-1 bg-gray-600 px-4 py-2 rounded">Annuler</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+
+        // Tracker d'activité utilisateur
+        document.addEventListener('click', trackUserActivity);
+        document.addEventListener('keypress', trackUserActivity);
+        document.addEventListener('mousemove', () => {
+            if (userActivity.recentClicks > 0) trackUserActivity();
+        });
+    <!-- Intégrer la vérification de surconsommation dans le cycle de mise à jour -->
+        function updateUI() {
+            updateDevices();
+            updatePresence();
+            updateEnergy();
+            updateSecurity();
+            updateCharts();
+            
+            // Vérifier la surconsommation après chaque mise à jour
+            checkSurconsumption();
+        }
+    </script>
+</body>
+</html>
